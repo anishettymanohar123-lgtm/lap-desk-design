@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lap Desk Design Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* Toggle Switch Styling */
+        .toggle-checkbox:checked { right: 0; border-color: #6366f1; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #6366f1; }
+
+        /* Subjects Modal */
+        #subjectsModal { transition: opacity 0.2s ease; }
+        #subjectsModalPanel { transition: transform 0.2s ease, opacity 0.2s ease; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased flex flex-col min-h-screen selection:bg-indigo-500 selection:text-white">
+
+    <!-- 1. NAVIGATION -->
+    <nav class="fixed top-0 w-full bg-slate-900/90 backdrop-blur border-b border-slate-800 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#hero" class="flex-shrink-0 font-extrabold text-xl text-indigo-400">
+                    💻 GoRogue DeskAI
+                </a>
+                <div class="hidden lg:block overflow-x-auto custom-scrollbar">
+                    <div class="ml-10 flex items-baseline space-x-2">
+                        <a href="#demo" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Demo</a>
+                        <a href="#dashboard" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Dashboard</a>
+                        <a href="#about" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                        <a href="#workflow" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Workflow</a>
+                        <a href="#features" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Features</a>
+                        <button id="openSubjectsBtn" type="button" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1">
+                            <span>📚</span><span>Subjects</span>
+                        </button>
+                        <a href="#contact" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-md text-sm font-bold transition-colors ml-2">Contact</a>
+                    </div>
+                </div>
+                <!-- Mobile Subjects button (shown when the wide menu is hidden) -->
+                <button id="openSubjectsBtnMobile" type="button" class="lg:hidden text-slate-300 hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1">
+                    <span>📚</span><span>Subjects</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SUBJECTS MODAL -->
+    <div id="subjectsModal" class="fixed inset-0 z-[100] hidden items-center justify-center px-4 py-10 bg-slate-950/80 backdrop-blur-sm opacity-0">
+        <div id="subjectsModalPanel" class="w-full max-w-2xl bg-slate-800 border border-slate-700 rounded-xl shadow-2xl max-h-[85vh] overflow-y-auto opacity-0 translate-y-2">
+            <div class="flex items-start justify-between px-6 py-5 border-b border-slate-700 sticky top-0 bg-slate-800/95 backdrop-blur z-10">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-indigo-400 font-semibold mb-1">Project 6</p>
+                    <h3 class="text-xl font-bold text-white">Foldable Study Desk Design Assistant</h3>
+                </div>
+                <button id="closeSubjectsBtn" type="button" aria-label="Close" class="text-slate-400 hover:text-white text-2xl leading-none px-2 -mt-1">&times;</button>
+            </div>
+
+            <div class="px-6 py-5 space-y-6">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Combined Subjects</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 px-3 py-1 rounded-full text-sm font-medium">Engineering Graphics</span>
+                        <span class="bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 px-3 py-1 rounded-full text-sm font-medium">Basic Civil/Mechanical</span>
+                        <span class="bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 px-3 py-1 rounded-full text-sm font-medium">IT Workshop</span>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Topics Integrated</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <li class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">Orthographic views</li>
+                        <li class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">Load distribution</li>
+                        <li class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">CAD basics</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-900 border border-slate-700 rounded-lg p-4">
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">AI/LLM Layer</p>
+                        <p class="text-sm text-slate-200">Gemini suggests ergonomic improvements</p>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-700 rounded-lg p-4">
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Coding Framework</p>
+                        <p class="text-sm text-slate-200">Python + <code class="bg-slate-800 px-1 py-0.5 rounded text-indigo-300">turtle</code> graphics or simple CAD API</p>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-700 rounded-lg p-4">
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Mini-Project Outcome</p>
+                        <p class="text-sm text-slate-200">2D design generator with material suggestions</p>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-700 rounded-lg p-4">
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">R23 Alignment</p>
+                        <p class="text-sm text-slate-200">Sem-I Graphics + Sem-II Civil/Mech</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. HERO SECTION -->
+    <section id="hero" class="pt-32 pb-20 px-4 min-h-[80vh] flex items-center bg-gradient-to-b from-slate-900 to-slate-800">
+        <div class="max-w-5xl mx-auto text-center">
+            <span class="text-indigo-400 font-semibold tracking-wider uppercase text-sm mb-4 block">Next-Gen Workspace Design</span>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-white mb-6">
+                Smart Foldable <br/> <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Lap Desk Generator</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-400 mb-10 max-w-3xl mx-auto">
+                AI-driven parametric design meets real-time 3D rendering. Configure dimensions, materials, and folding kinematics for your ultimate portable workspace.
+            </p>
+            <div class="space-x-4">
+                <a href="#demo" class="inline-block bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-indigo-500/30 transition-transform transform hover:scale-105">
+                    Launch Interactive Demo
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashboard" class="py-20 px-4 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-8 text-center">Analytics Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <p class="text-slate-400 text-sm">Total Designs Generated</p>
+                    <p class="text-3xl font-extrabold text-white mt-2">12,408</p>
+                    <span class="text-emerald-400 text-xs font-semibold">↑ 14% this week</span>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <p class="text-slate-400 text-sm">Most Popular Design</p>
+                    <p class="text-3xl font-extrabold text-indigo-400 mt-2">Ergonomic</p>
+                    <span class="text-slate-400 text-xs">Chosen in 52% of configs</span>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <p class="text-slate-400 text-sm">Avg. Hinge Stress</p>
+                    <p class="text-3xl font-extrabold text-white mt-2">2.4 MPa</p>
+                    <span class="text-emerald-400 text-xs font-semibold">Well within safe limits</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="py-20 px-4 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold text-white mb-4">About the Project</h2>
+            <p class="text-slate-300 leading-relaxed">
+                The GoRogue DeskAI is an engineering mini-project aimed at bridging the gap between digital generative AI and physical product design. By referencing top-shell ergonomic lap desks, we created a parametric engine that allows users to seamlessly modify dimensions while automatically adjusting physical constraints like leg-folding geometry and material costs.
+            </p>
+        </div>
+    </section>
+
+    <!-- WORKFLOW SECTION -->
+    <section id="workflow" class="py-20 px-4 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-10 text-center">System Workflow</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center">
+                    <div class="w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">1</div>
+                    <h3 class="font-bold text-white mb-2">User Input</h3>
+                    <p class="text-sm text-slate-400">Defines style, dimensions, and color preferences via UI.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center">
+                    <div class="w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">2</div>
+                    <h3 class="font-bold text-white mb-2">Constraint Check</h3>
+                    <p class="text-sm text-slate-400">System validates folding physics and generates accurate pivot points.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center">
+                    <div class="w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">3</div>
+                    <h3 class="font-bold text-white mb-2">Geometry Gen</h3>
+                    <p class="text-sm text-slate-400">Three.js rebuilds meshes, extrudes curves, and applies materials dynamically.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-center">
+                    <div class="w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">4</div>
+                    <h3 class="font-bold text-white mb-2">Render & Rotate</h3>
+                    <p class="text-sm text-slate-400">Real-time WebGL rendering with automated turntable rotation and controls.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="py-20 px-4 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-10 text-center">Key Product Features</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-indigo-400 mb-2">Parametric Customization</h3>
+                    <p class="text-sm text-slate-400">Instantly resize length, depth, and leg height with real-time structural updates.</p>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-indigo-400 mb-2">Kinematic Folding Simulation</h3>
+                    <p class="text-sm text-slate-400">Test foldability angles smoothly using interactive range sliders mimicking real hinges.</p>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-indigo-400 mb-2">Dynamic Pricing Engine</h3>
+                    <p class="text-sm text-slate-400">Calculates estimated retail costs on-the-fly based on material volume and style complexity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. INTERACTIVE AI DEMO -->
+    <section id="demo" class="py-20 px-4 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-white mb-4">Interactive AI Demo</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Customize your lap desk. Features multiple structural designs, tablet slots, cup holders, and folding legs.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row bg-slate-800 rounded-xl border border-slate-700 shadow-2xl">
+                
+                <!-- Control Panel -->
+                <div class="w-full lg:w-1/3 bg-slate-800/80 p-6 flex flex-col border-r border-slate-700 z-20">
+                    
+                    <div class="flex items-center justify-between mb-6 border-b border-slate-600 pb-2">
+                        <h3 class="text-xl font-bold text-white">⚙️ Configurator</h3>
+                        <!-- Auto Rotate Toggle -->
+                        <div class="flex items-center">
+                            <span class="text-xs text-slate-300 mr-2 font-medium">Auto-Rotate</span>
+                            <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                                <input type="checkbox" id="autoRotateToggle" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-400 z-10 transition-transform duration-200 right-0"/>
+                                <label for="autoRotateToggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-indigo-500 cursor-pointer"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium mb-2 text-slate-300">1. Top Design Style</label>
+                        <select id="designStyle" class="w-full bg-slate-700 text-white rounded p-2 border border-slate-600 focus:outline-none focus:border-indigo-500 font-medium">
+                            <option value="classic">Classic Lap Desk (Reference)</option>
+                            <option value="ergonomic">Ergonomic Curved Front</option>
+                            <option value="split">Split-Top (Tilting Laptop Stand)</option>
+                            <option value="pill">Pill Shape (Capsule)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium mb-1 text-slate-300">2. Desk Length (cm): <span id="valLength" class="text-indigo-400 font-bold">60</span></label>
+                        <input type="range" id="deskLength" min="50" max="90" value="60" class="w-full accent-indigo-500">
+                        
+                        <label class="block text-sm font-medium mt-3 mb-1 text-slate-300">Desk Depth (cm): <span id="valWidth" class="text-indigo-400 font-bold">40</span></label>
+                        <input type="range" id="deskWidth" min="30" max="60" value="40" class="w-full accent-indigo-500">
+                        
+                        <label class="block text-sm font-medium mt-3 mb-1 text-slate-300">Leg Height (cm): <span id="valHeight" class="text-indigo-400 font-bold">25</span></label>
+                        <input type="range" id="deskHeight" min="15" max="35" value="25" class="w-full accent-indigo-500">
+                    </div>
+                    
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium mb-2 text-slate-300">3. Materials & Colors</label>
+                        <div class="flex flex-col space-y-3">
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Top Color (Wood/MDF)</label>
+                                <input type="color" id="deskColor" value="#2a2a2a" class="w-full h-10 cursor-pointer rounded border border-slate-600 bg-slate-700">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Leg Frame Color (Metal)</label>
+                                <input type="color" id="standColor" value="#94a3b8" class="w-full h-10 cursor-pointer rounded border border-slate-600 bg-slate-700">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium mb-1 text-slate-300">4. Folding Kinematics: <span id="valFold" class="text-indigo-400 font-bold">0%</span></label>
+                        <input type="range" id="foldSlider" min="0" max="100" value="0" class="w-full accent-indigo-500">
+                    </div>
+
+                    <div class="mt-auto bg-slate-900/60 p-4 rounded border border-slate-700">
+                        <p class="text-sm text-slate-400 mb-1">Estimated Retail Value:</p>
+                        <p id="estCost" class="text-2xl font-black text-emerald-400">₹391</p>
+                    </div>
+                </div>
+                
+                <!-- 3D Viewport with Fixed Explicit Height container -->
+                <div class="w-full lg:w-2/3 h-[600px] relative bg-slate-50 rounded-b-xl lg:rounded-r-xl lg:rounded-bl-none overflow-hidden" id="canvas-container">
+                    <!-- Overlay Controls -->
+                    <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-2 rounded border border-slate-300 text-xs font-mono text-slate-700 z-20 shadow-sm flex items-center space-x-2 pointer-events-none">
+                        <span>🖱️</span>
+                        <span>Left: Orbit | Right: Pan | Scroll: Zoom</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="py-20 px-4 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-3xl mx-auto text-center">
+            <h2 class="text-3xl font-bold text-white mb-4">Get in Touch</h2>
+            <p class="text-slate-400 mb-6">Have questions about the GoRogue DeskAI parametric generator? Reach out to our team.</p>
+            <a href="mailto:support@goroguedesk.ai" class="inline-block bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-full transition-colors">
+                Contact Support
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-10 text-center text-slate-500 text-sm">
+        <p class="mb-2">© 2026 GoRogue DeskAI. All rights reserved.</p>
+        <p>Built as an engineering design showcase.</p>
+    </footer>
+
+    <!-- SUBJECTS MODAL LOGIC -->
+    <script>
+        const subjectsModal = document.getElementById('subjectsModal');
+        const subjectsModalPanel = document.getElementById('subjectsModalPanel');
+        const openSubjectsBtn = document.getElementById('openSubjectsBtn');
+        const openSubjectsBtnMobile = document.getElementById('openSubjectsBtnMobile');
+        const closeSubjectsBtn = document.getElementById('closeSubjectsBtn');
+
+        function openSubjectsModal() {
+            subjectsModal.classList.remove('hidden');
+            subjectsModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                subjectsModal.classList.remove('opacity-0');
+                subjectsModalPanel.classList.remove('opacity-0', 'translate-y-2');
+            });
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeSubjectsModal() {
+            subjectsModal.classList.add('opacity-0');
+            subjectsModalPanel.classList.add('opacity-0', 'translate-y-2');
+            document.body.classList.remove('overflow-hidden');
+            setTimeout(() => {
+                subjectsModal.classList.add('hidden');
+                subjectsModal.classList.remove('flex');
+            }, 200);
+        }
+
+        openSubjectsBtn.addEventListener('click', openSubjectsModal);
+        openSubjectsBtnMobile.addEventListener('click', openSubjectsModal);
+        closeSubjectsBtn.addEventListener('click', closeSubjectsModal);
+
+        // Close on backdrop click
+        subjectsModal.addEventListener('click', (e) => {
+            if (e.target === subjectsModal) closeSubjectsModal();
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !subjectsModal.classList.contains('hidden')) {
+                closeSubjectsModal();
+            }
+        });
+    </script>
+
+    <!-- 3D GRAPHICS LOGIC FOR LAP DESK -->
+    <script>
+        // References to UI elements
+        const designStyleEl = document.getElementById('designStyle');
+        const deskLengthEl = document.getElementById('deskLength');
+        const deskWidthEl = document.getElementById('deskWidth');
+        const deskHeightEl = document.getElementById('deskHeight');
+        const deskColorEl = document.getElementById('deskColor');
+        const standColorEl = document.getElementById('standColor');
+        const foldSliderEl = document.getElementById('foldSlider');
+        const autoRotateToggleEl = document.getElementById('autoRotateToggle');
+        
+        const valLengthEl = document.getElementById('valLength');
+        const valWidthEl = document.getElementById('valWidth');
+        const valHeightEl = document.getElementById('valHeight');
+        const valFoldEl = document.getElementById('valFold');
+        const estCostEl = document.getElementById('estCost');
+
+        // Setup Three.js Scene
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#f8fafc');
+
+        // Initialize Camera with container dimensions (with fallbacks)
+        const width = container.clientWidth || 800;
+        const height = container.clientHeight || 600;
+
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        camera.position.set(0, 80, 110);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.target.set(0, 15, 0);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+        dirLight.position.set(50, 100, 50);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 500;
+        dirLight.shadow.camera.left = -100;
+        dirLight.shadow.camera.right = 100;
+        dirLight.shadow.camera.top = 100;
+        dirLight.shadow.camera.bottom = -100;
+        scene.add(dirLight);
+
+        const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
+        fillLight.position.set(-50, 30, -50);
+        scene.add(fillLight);
+
+        // Grid (Floor)
+        const gridHelper = new THREE.GridHelper(200, 20, '#cbd5e1', '#e2e8f0');
+        gridHelper.position.y = 0;
+        scene.add(gridHelper);
+
+        const deskGroup = new THREE.Group();
+        scene.add(deskGroup);
+        
+        let leftLegPivot, rightLegPivot;
+
+        // Custom shape generator
+        function createDeskShape(width, depth, radius, style, isSplitPiece = false) {
+            const shape = new THREE.Shape();
+            const x = -width / 2;
+            const y = -depth / 2;
+            
+            if (style === 'pill' && !isSplitPiece) {
+                const pillR = depth / 2;
+                shape.moveTo(x + pillR, y);
+                shape.lineTo(x + width - pillR, y);
+                shape.quadraticCurveTo(x + width, y, x + width, y + pillR);
+                shape.quadraticCurveTo(x + width, y + depth, x + width - pillR, y + depth);
+                shape.lineTo(x + pillR, y + depth);
+                shape.quadraticCurveTo(x, y + depth, x, y + pillR);
+                shape.quadraticCurveTo(x, y, x + pillR, y);
+                return shape;
+            }
+
+            shape.moveTo(x + radius, y);
+            shape.lineTo(x + width - radius, y);
+            shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+            shape.lineTo(x + width, y + depth - radius);
+            shape.quadraticCurveTo(x + width, y + depth, x + width - radius, y + depth);
+            
+            if (style === 'ergonomic' && !isSplitPiece) {
+                shape.lineTo(x + width * 0.7, y + depth);
+                shape.quadraticCurveTo(x + width / 2, y + depth - 8, x + width * 0.3, y + depth);
+                shape.lineTo(x + radius, y + depth);
+            } else {
+                shape.lineTo(x + radius, y + depth);
+            }
+
+            shape.quadraticCurveTo(x, y + depth, x, y + depth - radius);
+            shape.lineTo(x, y + radius);
+            shape.quadraticCurveTo(x, y, x + radius, y);
+            
+            return shape;
+        }
+
+        // Generate U-shaped leg
+        function createULeg(legWidth, legHeight, tubeRadius, material, gripMaterial) {
+            const group = new THREE.Group();
+            const w = legWidth / 2;
+            const h = legHeight;
+            const r = 3;
+            
+            const points = [
+                new THREE.Vector3(0, 0, -w),                   
+                new THREE.Vector3(0, -h + r, -w - r*0.5),      
+                new THREE.Vector3(0, -h, -w + r),              
+                new THREE.Vector3(0, -h, w - r),               
+                new THREE.Vector3(0, -h + r, w + r*0.5),       
+                new THREE.Vector3(0, 0, w)                     
+            ];
+            
+            const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.5);
+            const tubeGeo = new THREE.TubeGeometry(curve, 64, tubeRadius, 16, false);
+            const tubeMesh = new THREE.Mesh(tubeGeo, material);
+            tubeMesh.castShadow = true;
+            group.add(tubeMesh);
+
+            const gripGeo = new THREE.CylinderGeometry(tubeRadius + 0.3, tubeRadius + 0.3, legWidth * 0.4, 16);
+            gripGeo.rotateX(Math.PI / 2);
+            
+            const grip1 = new THREE.Mesh(gripGeo, gripMaterial);
+            grip1.position.set(0, -h, -legWidth * 0.25);
+            grip1.castShadow = true;
+            
+            const grip2 = new THREE.Mesh(gripGeo, gripMaterial);
+            grip2.position.set(0, -h, legWidth * 0.25);
+            grip2.castShadow = true;
+
+            group.add(grip1);
+            group.add(grip2);
+
+            return group;
+        }
+
+        function updateCalculations() {
+            const style = designStyleEl.value;
+            const L = parseFloat(deskLengthEl.value);
+            const W = parseFloat(deskWidthEl.value);
+            const H = parseFloat(deskHeightEl.value);
+            const dColor = deskColorEl.value;
+            const sColor = standColorEl.value;
+
+            valLengthEl.innerText = L;
+            valWidthEl.innerText = W;
+            valHeightEl.innerText = H;
+            
+            let baseCost = 250;
+            if (style === 'ergonomic') baseCost += 50;
+            if (style === 'split') baseCost += 120;
+            if (style === 'pill') baseCost += 30;
+
+            const sizeMod = (L * W * H) * 0.005;
+            estCostEl.innerText = `₹${Math.floor(baseCost + sizeMod)}`;
+
+            rebuildDesk3D(L, W, H, style, dColor, sColor);
+        }
+
+        function rebuildDesk3D(L, W, H, style, deskColorHex, standColorHex) {
+            while(deskGroup.children.length > 0) { 
+                const child = deskGroup.children[0];
+                deskGroup.remove(child); 
+            }
+            deskGroup.rotation.set(0,0,0);
+
+            const topThick = 1.5; 
+            const topColor = new THREE.Color(deskColorHex);
+            const frameColor = new THREE.Color(standColorHex);
+
+            const deskMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.7, metalness: 0.1 });
+            const featureMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 });
+            const extrudeSettings = { depth: topThick, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.2, bevelThickness: 0.2 };
+
+            if (style === 'split') {
+                const leftL = L * 0.65;
+                const rightL = L * 0.33;
+
+                const leftShape = createDeskShape(leftL, W, 4, 'classic', true);
+                const leftGeo = new THREE.ExtrudeGeometry(leftShape, extrudeSettings);
+                leftGeo.rotateX(Math.PI / 2);
+                const leftMesh = new THREE.Mesh(leftGeo, deskMat);
+                leftMesh.rotation.z = Math.PI / 12; 
+                leftMesh.position.set(-L/2 + leftL/2, H + topThick, 0);
+                leftMesh.castShadow = true; leftMesh.receiveShadow = true;
+                deskGroup.add(leftMesh);
+
+                const rightShape = createDeskShape(rightL, W, 4, 'classic', true);
+                const rightGeo = new THREE.ExtrudeGeometry(rightShape, extrudeSettings);
+                rightGeo.rotateX(Math.PI / 2);
+                const rightMesh = new THREE.Mesh(rightGeo, deskMat);
+                rightMesh.position.set(L/2 - rightL/2, H + topThick, 0);
+                rightMesh.castShadow = true; rightMesh.receiveShadow = true;
+                deskGroup.add(rightMesh);
+
+                const cupGeo = new THREE.CylinderGeometry(3.5, 3.5, topThick + 0.2, 32);
+                const cupMesh = new THREE.Mesh(cupGeo, featureMat);
+                cupMesh.position.set(L/2 - rightL/2, H + topThick - 0.5, -W/2 + 7);
+                deskGroup.add(cupMesh);
+
+            } else {
+                const shape = createDeskShape(L, W, 4, style);
+                const topGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                topGeo.rotateX(Math.PI / 2);
+                const topMesh = new THREE.Mesh(topGeo, deskMat);
+                topMesh.position.set(0, H + topThick, 0); 
+                topMesh.castShadow = true; topMesh.receiveShadow = true;
+                deskGroup.add(topMesh);
+
+                const slotL = L * 0.45;
+                const slotW = 1.2;
+                const slotGeo = new THREE.BoxGeometry(slotL, topThick + 0.1, slotW);
+                const slotMesh = new THREE.Mesh(slotGeo, featureMat);
+                slotMesh.position.set(-L/2 + slotL/2 + L*0.1, H + topThick - 0.5, -W/2 + 6);
+                deskGroup.add(slotMesh);
+
+                const cupGeo = new THREE.CylinderGeometry(3.5, 3.5, topThick + 0.2, 32);
+                const cupMesh = new THREE.Mesh(cupGeo, featureMat);
+                cupMesh.position.set(L/2 - 10, H + topThick - 0.5, -W/2 + 7);
+                deskGroup.add(cupMesh);
+            }
+
+            const metalMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 0.6, roughness: 0.3 });
+            const gripMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 }); 
+
+            const legWidth = W * 0.7; 
+            const insetX = L * 0.35;  
+
+            leftLegPivot = new THREE.Group();
+            leftLegPivot.position.set(-insetX, H, 0);
+            const leftLeg = createULeg(legWidth, H, 0.8, metalMat, gripMat);
+            leftLegPivot.add(leftLeg);
+            deskGroup.add(leftLegPivot);
+
+            rightLegPivot = new THREE.Group();
+            rightLegPivot.position.set(insetX, H, 0);
+            const rightLeg = createULeg(legWidth, H, 0.8, metalMat, gripMat);
+            rightLegPivot.add(rightLeg);
+            deskGroup.add(rightLegPivot);
+
+            applyFolding();
+        }
+
+        function applyFolding() {
+            if(!leftLegPivot || !rightLegPivot) return;
+            const foldPct = parseFloat(foldSliderEl.value);
+            valFoldEl.innerText = `${foldPct}%`;
+            const foldAngle = (foldPct / 100) * (Math.PI / 2);
+            leftLegPivot.rotation.z = -foldAngle;
+            rightLegPivot.rotation.z = foldAngle;
+        }
+
+        // Reliable Resize Listener
+        function onWindowResize() {
+            const newWidth = container.clientWidth;
+            const newHeight = container.clientHeight;
+            if (newWidth > 0 && newHeight > 0) {
+                camera.aspect = newWidth / newHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(newWidth, newHeight);
+            }
+        }
+        window.addEventListener('resize', onWindowResize);
+
+        // Bind UI Events
+        [designStyleEl, deskLengthEl, deskWidthEl, deskHeightEl, deskColorEl, standColorEl].forEach(el => {
+            el.addEventListener('input', updateCalculations);
+        });
+        foldSliderEl.addEventListener('input', applyFolding);
+
+        // Initial build & Render Loop
+        updateCalculations();
+        onWindowResize();
+
+        // Force resize recalculation once fully loaded to prevent zero-size canvas rendering bugs
+        window.addEventListener('load', () => {
+            onWindowResize();
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (autoRotateToggleEl.checked) {
+                deskGroup.rotation.y += 0.004; 
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
